@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FridgeScan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tomato:#FF5630;
+    --citrus:#A4D037;
+    --teal:#0B3D3A;
+    --teal-light:#124F4A;
+    --cream:#FFFBF2;
+    --charcoal:#1A1A1A;
+    --muted:#6B7670;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--teal);
+    color:var(--charcoal);
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{font-family:'Space Grotesk',sans-serif;}
+
+  /* ---- NAV ---- */
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 48px;
+    background:var(--teal);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .logo{display:flex; align-items:center; gap:10px;}
+  .logo-mark{
+    width:34px; height:34px; border-radius:9px;
+    background:var(--tomato);
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; transform:rotate(-6deg);
+  }
+  .logo span{color:var(--cream); font-weight:700; font-size:19px;}
+  .logo .accent{color:var(--citrus);}
+  .nav-links{display:flex; gap:32px;}
+  .nav-links a{
+    color:rgba(255,251,242,0.7); text-decoration:none; font-size:14px; font-weight:600;
+    display:flex; align-items:center; gap:6px;
+  }
+  .nav-links a.active{color:var(--cream);}
+
+  /* ---- SECTION WRAPPER (each "screen") ---- */
+  .screen{
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    position:relative;
+  }
+  .screen-label{
+    position:absolute; top:18px; left:50%; transform:translateX(-50%);
+    font-size:11px; letter-spacing:0.12em; text-transform:uppercase;
+    color:rgba(255,251,242,0.35); font-weight:600;
+  }
+
+  /* ===================== SCREEN 1: LANDING ===================== */
+  .landing{
+    background:
+      radial-gradient(circle at 15% 20%, rgba(164,208,55,0.18), transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(255,86,48,0.18), transparent 40%),
+      var(--teal);
+    padding:90px 48px 60px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(255,251,242,0.08);
+    border:1px solid rgba(255,251,242,0.15);
+    color:var(--citrus);
+    font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    padding:8px 16px; border-radius:999px;
+    margin-bottom:28px;
+  }
+  .hero-title{
+    color:var(--cream);
+    font-size:72px; font-weight:700; line-height:1.02; letter-spacing:-0.02em;
+    max-width:780px; margin:0 auto;
+  }
+  .hero-title em{
+    font-style:normal; color:var(--tomato);
+    position:relative;
+  }
+  .hero-sub{
+    color:rgba(255,251,242,0.65);
+    font-size:18px; max-width:520px; margin:24px auto 0; line-height:1.55;
+  }
+  .cta-row{
+    display:flex; gap:16px; justify-content:center; margin-top:38px;
+  }
+  .btn-primary{
+    background:var(--tomato); color:var(--cream); border:none;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px;
+    padding:16px 30px; border-radius:14px; cursor:pointer;
+    display:flex; align-items:center; gap:10px;
+    box-shadow:0 8px 0 #C73D1F;
+    transition:transform 0.1s;
+  }
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-secondary{
+    background:transparent; color:var(--cream); border:1.5px solid rgba(255,251,242,0.3);
+    font-family:'Inter',sans-serif; font-weight:600; font-size:16px;
+    padding:16px 26px; border-radius:14px; cursor:pointer;
+  }
+  .hero-visual{
+    margin:64px auto 0; max-width:920px;
+    position:relative;
+  }
+  .fridge-mock{
+    background:var(--cream);
+    border-radius:28px;
+    padding:24px;
+    box-shadow:0 30px 70px rgba(0,0,0,0.4);
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+    transform:rotate(0.4deg);
+  }
+  .ingredient-card{
+    background:white;
+    border-radius:16px;
+    padding:14px 10px 12px;
+    text-align:center;
+    border:2px solid #F0ECE0;
+  }
+  .ingredient-card .emoji{font-size:30px; display:block; margin-bottom:6px;}
+  .ingredient-card .name{font-size:12px; font-weight:700; color:var(--charcoal);}
+  .ingredient-card .qty{font-size:10px; color:var(--muted); margin-top:2px;}
+  .floating-tag{
+    position:absolute;
+    background:var(--citrus); color:var(--teal);
+    font-family:'Space Grotesk'; font-weight:700; font-size:13px;
+    padding:8px 16px; border-radius:999px;
+    box-shadow:0 10px 20px rgba(0,0,0,0.25);
+    transform:rotate(-4deg);
+  }
+  .tag-1{top:-18px; right:40px;}
+  .tag-2{bottom:-16px; left:30px; background:var(--tomato); color:var(--cream); transform:rotate(3deg);}
+
+  .stats-row{
+    display:flex; justify-content:center; gap:64px;
+    margin-top:80px; padding-top:40px; border-top:1px solid rgba(255,251,242,0.1);
+  }
+  .stat{text-align:center;}
+  .stat .num{color:var(--citrus); font-family:'Space Grotesk'; font-size:34px; font-weight:700;}
+  .stat .label{color:rgba(255,251,242,0.55); font-size:13px; margin-top:4px;}
+
+  /* ===================== SCREEN 2: CAMERA ===================== */
+  .camera-screen{
+    background:#0A0A0A;
+    display:flex; align-items:center; justify-content:center;
+    padding:80px 24px;
+  }
+  .phone-frame{
+    width:380px; height:760px;
+    background:#000;
+    border-radius:46px;
+    padding:14px;
+    box-shadow:0 40px 90px rgba(0,0,0,0.6), 0 0 0 2px #2a2a2a;
+    position:relative;
+  }
+  .phone-screen{
+    width:100%; height:100%;
+    border-radius:34px;
+    overflow:hidden;
+    position:relative;
+    background:linear-gradient(180deg, #1c2b29 0%, #0B3D3A 60%, #082625 100%);
+  }
+  .cam-top-bar{
+    position:absolute; top:0; left:0; right:0;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 20px 0;
+    z-index:5;
+  }
+  .cam-close{
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(0,0,0,0.4);
+    color:white; display:flex; align-items:center; justify-content:center;
+    font-size:16px; backdrop-filter:blur(4px);
+  }
+  .cam-title{color:white; font-family:'Space Grotesk'; font-weight:600; font-size:15px;}
+  .cam-flash{
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(0,0,0,0.4); color:white;
+    display:flex; align-items:center; justify-content:center; font-size:14px;
+  }
+
+  /* fridge interior illustration via CSS shapes */
+  .fridge-interior{
+    position:absolute; inset:0; top:70px; bottom:170px;
+    margin:0 16px;
+    border-radius:20px;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 90px),
+      linear-gradient(180deg, #E8E2D0 0%, #DCD5BD 100%);
+    overflow:hidden;
+  }
+  .shelf-items{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; justify-content:space-around;
+    padding:14px;
+  }
+  .shelf-row{display:flex; gap:10px; align-items:flex-end;}
+  .item-jar{
+    width:42px; height:54px; border-radius:8px 8px 4px 4px;
+    display:flex; align-items:flex-end; justify-content:center;
+    font-size:22px; padding-bottom:4px;
+  }
+  .jar-1{background:#FFD93D;} .jar-2{background:#FF8C5A; height:46px;}
+  .jar-3{background:#A4D037; height:64px;} .jar-4{background:#FF5630; height:50px;}
+  .jar-5{background:#F2F2F2; height:40px;} .jar-6{background:#7FB6A8; height:58px;}
+
+  .scan-reticle{
+    position:absolute; top:70px; bottom:170px; left:16px; right:16px;
+    border-radius:20px;
+    z-index:4;
+  }
+  .reticle-corner{
+    position:absolute; width:34px; height:34px;
+    border:4px solid var(--citrus);
+  }
+  .rc-tl{top:-3px; left:-3px; border-right:none; border-bottom:none; border-radius:14px 0 0 0;}
+  .rc-tr{top:-3px; right:-3px; border-left:none; border-bottom:none; border-radius:0 14px 0 0;}
+  .rc-bl{bottom:-3px; left:-3px; border-right:none; border-top:none; border-radius:0 0 0 14px;}
+  .rc-br{bottom:-3px; right:-3px; border-left:none; border-top:none; border-radius:0 0 14px 0;}
+
+  .scan-line{
+    position:absolute; left:8%; right:8%; height:3px;
+    background:linear-gradient(90deg, transparent, var(--citrus) 50%, transparent);
+    box-shadow:0 0 16px 2px rgba(164,208,55,0.7);
+    top:46%;
+  }
+
+  .detected-pill{
+    position:absolute;
+    background:var(--cream);
+    color:var(--teal);
+    font-family:'Space Grotesk'; font-weight:700; font-size:11px;
+    padding:6px 11px; border-radius:999px;
+    display:flex; align-items:center; gap:5px;
+    box-shadow:0 6px 14px rgba(0,0,0,0.3);
+    z-index:6;
+  }
+  .detected-pill .dot{width:6px; height:6px; border-radius:50%; background:var(--citrus);}
+  .dp-1{top:108px; left:34px;}
+  .dp-2{top:160px; right:30px;}
+  .dp-3{bottom:200px; left:48px;}
+
+  .cam-bottom{
+    position:absolute; bottom:0; left:0; right:0;
+    padding:24px 26px 30px;
+    text-align:center;
+    z-index:5;
+  }
+  .cam-hint{
+    color:rgba(255,255,255,0.85); font-size:13px; font-weight:600; margin-bottom:18px;
+    background:rgba(0,0,0,0.3); display:inline-block; padding:8px 16px; border-radius:999px;
+  }
+  .shutter-row{display:flex; align-items:center; justify-content:center; gap:36px;}
+  .shutter-btn{
+    width:72px; height:72px; border-radius:50%;
+    background:var(--tomato);
+    border:5px solid rgba(255,255,255,0.85);
+    box-shadow:0 8px 20px rgba(255,86,48,0.5);
+  }
+  .gallery-thumb{
+    width:42px; height:42px; border-radius:10px;
+    background:#444; border:2px solid rgba(255,255,255,0.4);
+  }
+  .flip-cam{
+    width:42px; height:42px; border-radius:50%;
+    background:rgba(255,255,255,0.15);
+    display:flex; align-items:center; justify-content:center;
+    color:white; font-size:17px;
+  }
+
+  /* ===================== SCREEN 3: RESULTS ===================== */
+  .results-screen{
+    background:var(--cream);
+    padding:64px 48px 80px;
+  }
+  .results-header{
+    text-align:center; max-width:600px; margin:0 auto 8px;
+  }
+  .results-header .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    background:rgba(164,208,55,0.18); color:#5C7A1F;
+    font-size:12px; font-weight:700; padding:6px 14px; border-radius:999px;
+    margin-bottom:18px;
+  }
+  .results-header h2{
+    font-family:'Space Grotesk'; font-size:42px; font-weight:700; letter-spacing:-0.01em;
+  }
+  .results-header p{color:var(--muted); margin-top:10px; font-size:16px;}
+
+  .results-grid{
+    max-width:1040px; margin:48px auto 0;
+    display:grid; grid-template-columns:repeat(5, 1fr); gap:18px;
+  }
+  .sticker-card{
+    background:white;
+    border-radius:18px;
+    padding:20px 14px 16px;
+    text-align:center;
+    position:relative;
+    box-shadow:0 4px 0 rgba(0,0,0,0.06);
+    border:2px dashed #EAE4D4;
+  }
+  .sticker-card .emoji{font-size:38px; display:block;}
+  .sticker-card .iname{
+    font-family:'Space Grotesk'; font-weight:700; font-size:14px; margin-top:10px;
+  }
+  .sticker-card .iqty{font-size:12px; color:var(--muted); margin-top:3px;}
+  .freshness{
+    position:absolute; top:10px; right:10px;
+    width:10px; height:10px; border-radius:50%;
+  }
+  .fresh-good{background:var(--citrus);}
+  .fresh-soon{background:#FFB23D;}
+  .fresh-low{background:var(--tomato);}
+
+  .needs-row{
+    max-width:1040px; margin:56px auto 0;
+    background:var(--teal);
+    border-radius:24px;
+    padding:36px 40px;
+    display:flex; align-items:center; gap:40px;
+  }
+  .needs-copy{flex:1;}
+  .needs-copy .tag-label{
+    color:var(--citrus); font-weight:700; font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+  }
+  .needs-copy h3{
+    color:var(--cream); font-family:'Space Grotesk'; font-size:24px; margin-top:8px;
+  }
+  .needs-copy p{color:rgba(255,251,242,0.6); font-size:14px; margin-top:8px; max-width:380px;}
+  .needs-list{
+    display:flex; flex-wrap:wrap; gap:10px; flex:1.2;
+  }
+  .need-chip{
+    background:rgba(255,251,242,0.1);
+    border:1px solid rgba(255,251,242,0.2);
+    color:var(--cream);
+    font-size:13px; font-weight:600;
+    padding:10px 16px; border-radius:12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .need-chip .plus{color:var(--tomato); font-weight:800;}
+
+  .results-cta{
+    text-align:center; margin-top:48px;
+  }
+
+  /* ===================== SCREEN 4: MEAL SUGGESTIONS ===================== */
+  .meals-screen{
+    background:linear-gradient(180deg, var(--teal) 0%, #0A2E2B 100%);
+    padding:64px 48px 90px;
+  }
+  .meals-header{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    max-width:1100px; margin:0 auto 40px;
+  }
+  .meals-header h2{
+    color:var(--cream); font-family:'Space Grotesk'; font-size:38px; font-weight:700;
+  }
+  .meals-header p{color:rgba(255,251,242,0.55); margin-top:8px; font-size:15px; max-width:380px;}
+  .week-pills{display:flex; gap:8px;}
+  .week-pill{
+    width:38px; height:38px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:700; color:rgba(255,251,242,0.5);
+    background:rgba(255,251,242,0.06);
+  }
+  .week-pill.active{background:var(--tomato); color:white;}
+
+  .meals-grid{
+    max-width:1100px; margin:0 auto;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:22px;
+  }
+  .meal-card{
+    background:var(--cream);
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 20px 40px rgba(0,0,0,0.25);
+  }
+  .meal-photo{
+    height:160px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:64px;
+    position:relative;
+  }
+  .mp-1{background:linear-gradient(135deg,#FFD93D,#FF8C5A);}
+  .mp-2{background:linear-gradient(135deg,#A4D037,#5C9E3D);}
+  .mp-3{background:linear-gradient(135deg,#FF5630,#C73D1F);}
+  .match-badge{
+    position:absolute; top:12px; left:12px;
+    background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);
+    color:white; font-size:11px; font-weight:700;
+    padding:5px 11px; border-radius:999px;
+    display:flex; align-items:center; gap:5px;
+  }
+  .match-badge .dot{width:6px; height:6px; border-radius:50%; background:var(--citrus);}
+  .meal-body{padding:20px 20px 22px;}
+  .meal-body .mtitle{font-family:'Space Grotesk'; font-weight:700; font-size:18px;}
+  .meal-body .mmeta{
+    color:var(--muted); font-size:13px; margin-top:6px;
+    display:flex; gap:14px;
+  }
+  .uses-row{
+    margin-top:14px; display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .uses-chip{
+    font-size:11px; font-weight:600; color:var(--teal);
+    background:#EFF3E5; padding:4px 9px; border-radius:7px;
+  }
+  .uses-chip.missing{background:#FFEAE3; color:#C73D1F;}
+
+  .footer-note{
+    text-align:center; color:rgba(255,251,242,0.3); font-size:12px;
+    margin-top:60px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-mark">📸</div>
+    <span>Fridge<span class="accent">Scan</span></span>
+  </div>
+  <div class="nav-links">
+    <a href="#landing">Home</a>
+    <a href="#camera">Scan</a>
+    <a href="#results" class="active">Results</a>
+    <a href="#meals">Meal Prep</a>
+  </div>
+</nav>
+
+<!-- ===================== SCREEN 1 — LANDING ===================== -->
+<section class="screen landing" id="landing">
+  <div class="screen-label">Screen 1 — Landing</div>
+  <div class="eyebrow">📷 Powered by Claude · Point, snap, plan</div>
+  <h1 class="hero-title">Open the fridge.<br>Know what's <em>actually</em> in there.</h1>
+  <p class="hero-sub">Snap one photo and FridgeScan finds your ingredients, flags what's running low, and builds your week of meal prep around it.</p>
+  <div class="cta-row">
+    <button class="btn-primary">📸 Scan my fridge</button>
+    <button class="btn-secondary">See how it works</button>
+  </div>
+
+  <div class="hero-visual">
+    <div class="floating-tag tag-1">✓ 14 items found</div>
+    <div class="fridge-mock">
+      <div class="ingredient-card"><span class="emoji">🥚</span><span class="name">Eggs</span><span class="qty">6 left</span></div>
+      <div class="ingredient-card"><span class="emoji">🥦</span><span class="name">Broccoli</span><span class="qty">1 head</span></div>
+      <div class="ingredient-card"><span class="emoji">🧀</span><span class="name">Cheddar</span><span class="qty">half block</span></div>
+      <div class="ingredient-card"><span class="emoji">🍗</span><span class="name">Chicken</span><span class="qty">2 lb</span></div>
+      <div class="ingredient-card"><span class="emoji">🥛</span><span class="name">Milk</span><span class="qty">low</span></div>
+      <div class="ingredient-card"><span class="emoji">🍅</span><span class="name">Tomatoes</span><span class="qty">4 ct</span></div>
+      <div class="ingredient-card"><span class="emoji">🫑</span><span class="name">Peppers</span><span class="qty">3 ct</span></div>
+      <div class="ingredient-card"><span class="emoji">🥑</span><span class="name">Avocado</span><span class="qty">2 ct</span></div>
+    </div>
+    <div class="floating-tag tag-2">+ 6 meals planned</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="num">12 sec</div><div class="label">average scan time</div></div>
+    <div class="stat"><div class="num">94%</div><div class="label">items correctly tagged</div></div>
+    <div class="stat"><div class="num">5</div><div class="label">meals planned per scan</div></div>
+  </div>
+</section>
+
+<!-- ===================== SCREEN 2 — CAMERA ===================== -->
+<section class="screen camera-screen" id="camera">
+  <div class="screen-label" style="color:rgba(255,255,255,0.3);">Screen 2 — Camera / Scan</div>
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <div class="cam-top-bar">
+        <div class="cam-close">✕</div>
+        <div class="cam-title">Scan Fridge</div>
+        <div class="cam-flash">⚡</div>
+      </div>
+
+      <div class="fridge-interior">
+        <div class="shelf-items">
+          <div class="shelf-row">
+            <div class="item-jar jar-1">🥚</div>
+            <div class="item-jar jar-2">🧈</div>
+            <div class="item-jar jar-3">🥦</div>
+          </div>
+          <div class="shelf-row">
+            <div class="item-jar jar-4">🍅</div>
+            <div class="item-jar jar-5">🥛</div>
+            <div class="item-jar jar-6">🧀</div>
+          </div>
+          <div class="shelf-row">
+            <div class="item-jar jar-3" style="height:48px;">🫑</div>
+            <div class="item-jar jar-2" style="height:56px;">🥑</div>
+            <div class="item-jar jar-1" style="height:38px;">🍗</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scan-reticle">
+        <div class="reticle-corner rc-tl"></div>
+        <div class="reticle-corner rc-tr"></div>
+        <div class="reticle-corner rc-bl"></div>
+        <div class="reticle-corner rc-br"></div>
+        <div class="scan-line"></div>
+      </div>
+
+      <div class="detected-pill dp-1"><span class="dot"></span>Eggs</div>
+      <div class="detected-pill dp-2"><span class="dot"></span>Cheddar</div>
+      <div class="detected-pill dp-3"><span class="dot"></span>Broccoli</div>
+
+      <div class="cam-bottom">
+        <div class="cam-hint">Hold steady — scanning shelf 2 of 3</div>
+        <div class="shutter-row">
+          <div class="gallery-thumb"></div>
+          <div class="shutter-btn"></div>
+          <div class="flip-cam">↻</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SCREEN 3 — RESULTS ===================== -->
+<section class="screen results-screen" id="results">
+  <div class="screen-label" style="color:rgba(0,0,0,0.25);">Screen 3 — Scan Results</div>
+  <div class="results-header">
+    <div class="badge">✓ Scan complete</div>
+    <h2>Here's what's in your fridge</h2>
+    <p>14 items identified across 3 shelves. Tap anything that's wrong to fix it.</p>
+  </div>
+
+  <div class="results-grid">
+    <div class="sticker-card"><span class="freshness fresh-good"></span><span class="emoji">🥚</span><div class="iname">Eggs</div><div class="iqty">6 left</div></div>
+    <div class="sticker-card"><span class="freshness fresh-soon"></span><span class="emoji">🥦</span><div class="iname">Broccoli</div><div class="iqty">1 head</div></div>
+    <div class="sticker-card"><span class="freshness fresh-good"></span><span class="emoji">🧀</span><div class="iname">Cheddar</div><div class="iqty">~½ block</div></div>
+    <div class="sticker-card"><span class="freshness fresh-good"></span><span class="emoji">🍗</span><div class="iname">Chicken</div><div class="iqty">2 lb</div></div>
+    <div class="sticker-card"><span class="freshness fresh-low"></span><span class="emoji">🥛</span><div class="iname">Milk</div><div class="iqty">running low</div></div>
+    <div class="sticker-card"><span class="freshness fresh-good"></span><span class="emoji">🍅</span><div class="iname">Tomatoes</div><div class="iqty">4 ct</div></div>
+    <div class="sticker-card"><span class="freshness fresh-good"></span><span class="emoji">🫑</span><div class="iname">Peppers</div><div class="iqty">3 ct</div></div>
+    <div class="sticker-card"><span class="freshness fresh-soon"></span><span class="emoji">🥑</span><div class="iname">Avocado</div><div class="iqty">2 ct</div></div>
+    <div class="sticker-card"><span class="freshness fresh-good"></span><span class="emoji">🧈</span><div class="iname">Butter</div><div class="iqty">full stick</div></div>
+    <div class="sticker-card"><span class="freshness fresh-low"></span><span class="emoji">🥬</span><div class="iname">Lettuce</div><div class="iqty">wilting</div></div>
+  </div>
+
+  <div class="needs-row">
+    <div class="needs-copy">
+      <div class="tag-label">Shopping gap</div>
+      <h3>You're missing a few staples</h3>
+      <p>Based on what's not on your shelves, here's what to grab before meal prep day.</p>
+    </div>
+    <div class="needs-list">
+      <div class="need-chip"><span class="plus">+</span>Rice</div>
+      <div class="need-chip"><span class="plus">+</span>Olive oil</div>
+      <div class="need-chip"><span class="plus">+</span>Garlic</div>
+      <div class="need-chip"><span class="plus">+</span>Onion</div>
+      <div class="need-chip"><span class="plus">+</span>Lemon</div>
+      <div class="need-chip"><span class="plus">+</span>Black pepper</div>
+    </div>
+  </div>
+
+  <div class="results-cta">
+    <button class="btn-primary" style="background:var(--teal); box-shadow:0 8px 0 #082625; color:var(--cream);">Build my meal plan →</button>
+  </div>
+</section>
+
+<!-- ===================== SCREEN 4 — MEAL SUGGESTIONS ===================== -->
+<section class="screen meals-screen" id="meals">
+  <div class="screen-label" style="color:rgba(255,255,255,0.25);">Screen 4 — Meal Suggestions</div>
+  <div class="meals-header">
+    <div>
+      <h2>Your week, planned</h2>
+      <p>Meals ranked by how much of your fridge they use — least waste first.</p>
+    </div>
+    <div class="week-pills">
+      <div class="week-pill active">M</div>
+      <div class="week-pill">T</div>
+      <div class="week-pill">W</div>
+      <div class="week-pill">T</div>
+      <div class="week-pill">F</div>
+    </div>
+  </div>
+
+  <div class="meals-grid">
+    <div class="meal-card">
+      <div class="meal-photo mp-1">🍳<div class="match-badge"><span class="dot"></span>92% match</div></div>
+      <div class="meal-body">
+        <div class="mtitle">Veggie Egg Bake</div>
+        <div class="mmeta"><span>⏱ 25 min</span><span>🍽 4 servings</span></div>
+        <div class="uses-row">
+          <span class="uses-chip">Eggs</span>
+          <span class="uses-chip">Broccoli</span>
+          <span class="uses-chip">Cheddar</span>
+          <span class="uses-chip">Peppers</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="meal-card">
+      <div class="meal-photo mp-2">🥗<div class="match-badge"><span class="dot"></span>85% match</div></div>
+      <div class="meal-body">
+        <div class="mtitle">Chicken Avocado Bowl</div>
+        <div class="mmeta"><span>⏱ 20 min</span><span>🍽 2 servings</span></div>
+        <div class="uses-row">
+          <span class="uses-chip">Chicken</span>
+          <span class="uses-chip">Avocado</span>
+          <span class="uses-chip">Tomatoes</span>
+          <span class="uses-chip missing">+ Rice</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="meal-card">
+      <div class="meal-photo mp-3">🍲<div class="match-badge"><span class="dot"></span>78% match</div></div>
+      <div class="meal-body">
+        <div class="mtitle">Garlic Chicken Stir-Fry</div>
+        <div class="mmeta"><span>⏱ 30 min</span><span>🍽 4 servings</span></div>
+        <div class="uses-row">
+          <span class="uses-chip">Chicken</span>
+          <span class="uses-chip">Peppers</span>
+          <span class="uses-chip missing">+ Garlic</span>
+          <span class="uses-chip missing">+ Onion</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">FridgeScan · Presentation mockup, not a live product</div>
+</section>
+
+</body>
+</html>
